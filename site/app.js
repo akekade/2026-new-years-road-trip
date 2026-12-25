@@ -78,9 +78,13 @@ const store = {
 
 // ---------- load data ----------
 
+// The deploy workflow replaces "dev" in index.html with the commit, so each
+// release gets fresh URLs instead of whatever a browser cached before.
+const VERSION = new URL(import.meta.url).searchParams.get('v') ?? 'dev';
+
 async function loadData() {
   const get = async (url) => {
-    const res = await fetch(url);
+    const res = await fetch(`${url}?v=${VERSION}`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
     return res.json();
   };
