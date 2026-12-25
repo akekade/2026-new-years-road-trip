@@ -1,6 +1,6 @@
 {
   "title": "New Year's road trip",
-  "summary": "Nine days, December 26 to January 3: from Long Island down to Asheville and the Southeast coast, New Year's in St. Petersburg, then north through Atlanta and Indianapolis to Michigan.",
+  "summary": "Eight days, December 26 to January 2: from Long Island down to Asheville and the Southeast coast, New Year's in St. Petersburg, then north to Atlanta and straight home to New Jersey.",
   "travelers": 4,
   "avgMph": 60,
   "caveats": [
@@ -9,7 +9,7 @@
 
   "places": {
     "levittown":    { "name": "Levittown, NY", "coord": [-73.51256, 40.72178], "kind": "home" },
-    "michigan":     { "name": "Michigan", "coord": [-84.55463, 42.73383], "kind": "end", "note": "Exact end point not set yet" },
+    "home":         { "name": "Home, NJ", "coord": [-74.75970, 40.21710], "kind": "home", "note": "Approximate end point" },
 
     "savannah":     { "name": "Savannah", "coord": [-81.09213, 32.07901], "kind": "sight" },
     "staugustine":  { "name": "St. Augustine", "coord": [-81.31454, 29.89470], "kind": "sight" },
@@ -19,8 +19,7 @@
     "h-savannah":   { "name": "Courtyard Savannah Midtown", "coord": [-81.11387, 32.01657], "kind": "hotel" },
     "h-jax":        { "name": "Courtyard Jacksonville Flagler Center", "coord": [-81.53499, 30.14039], "kind": "hotel" },
     "h-stpete":     { "name": "Holiday Inn St. Petersburg West", "coord": [-82.67953, 27.78368], "kind": "hotel" },
-    "h-marietta":   { "name": "Courtyard Atlanta Marietta/I-75 North", "coord": [-84.47998, 33.92389], "kind": "hotel" },
-    "h-indy":       { "name": "Indianapolis hotel, not booked yet", "coord": [-86.15835, 39.76833], "kind": "hotel" }
+    "h-marietta":   { "name": "Courtyard Atlanta Marietta/I-75 North", "coord": [-84.47998, 33.92389], "kind": "hotel" }
   },
 
   "hotels": [
@@ -29,8 +28,7 @@
     { "place": "h-savannah", "city": "Savannah, GA", "nights": [{ "date": "2026-12-28" }] },
     { "place": "h-jax", "city": "Jacksonville, FL", "nights": [{ "date": "2026-12-29" }] },
     { "place": "h-stpete", "city": "St. Petersburg, FL", "nights": [{ "date": "2026-12-30" }, { "date": "2026-12-31" }] },
-    { "place": "h-marietta", "city": "Atlanta, GA", "nights": [{ "date": "2027-01-01" }] },
-    { "place": "h-indy", "city": "Indianapolis, IN", "nights": [{ "date": "2027-01-02" }], "unbooked": true }
+    { "place": "h-marietta", "city": "Atlanta, GA", "nights": [{ "date": "2027-01-01" }] }
   ],
 
   "days": [
@@ -40,7 +38,7 @@
       "route": ["levittown", "h-asheville"],
       "stops": [
         { "time": "Start", "text": "Leave Levittown.", "place": "levittown" },
-        { "time": "Note", "text": "The longest drive of the trip. Share the driving.", "tip": true },
+        { "time": "Note", "text": "A long first day. Share the driving.", "tip": true },
         { "time": "Night", "text": "Sleep near the Asheville airport in Fletcher.", "place": "h-asheville" }
       ]
     },
@@ -99,19 +97,13 @@
       ]
     },
     {
-      "id": "day-8", "date": "2027-01-02", "title": "Indianapolis",
-      "drive": "Atlanta → Indianapolis", "leg": "north",
-      "route": ["h-marietta", "h-indy"],
+      "id": "day-8", "date": "2027-01-02", "title": "Straight home",
+      "drive": "Atlanta → home", "leg": "north",
+      "route": ["h-marietta", "home"],
       "stops": [
-        { "time": "Day", "text": "Drive to Indianapolis. No hotel booked yet.", "place": "h-indy" }
-      ]
-    },
-    {
-      "id": "day-9", "date": "2027-01-03", "title": "Reach Michigan",
-      "drive": "Indianapolis → Michigan", "leg": "north", "sleep": "Michigan",
-      "route": ["h-indy", "michigan"],
-      "stops": [
-        { "time": "Day", "text": "Reach Michigan.", "place": "michigan" }
+        { "time": "Morning", "text": "Leave Marietta and drive straight home.", "place": "h-marietta" },
+        { "time": "Note", "text": "The longest drive of the trip. Share the driving.", "tip": true },
+        { "time": "Night", "text": "Home.", "place": "home" }
       ]
     }
   ],
@@ -126,7 +118,6 @@
   "alternatives": [],
 
   "decisions": [
-    { "id": "indy-hotel", "text": "Book a hotel in Indianapolis for January 2." },
     { "id": "hike", "text": "Pick the hike near Asheville for December 27." }
   ],
 
