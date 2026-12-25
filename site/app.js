@@ -7,15 +7,16 @@ const STYLE = {
   light: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 };
-const STORE_KEY = 'kw-roadtrip-v1';
-const LEG_VAR = { south: '--south', keys: '--keys', north: '--north', alt: '--alt' };
-const LEG_NAME = { south: 'Down the coast', keys: 'Keys day trip', north: 'Back up inland' };
+const STORE_KEY = 'roadtrip-v2';
+const LEG_VAR = { south: '--south', stay: '--stay', north: '--north', alt: '--alt' };
+const LEG_NAME = { south: 'Heading south', stay: 'Staying put', north: 'Heading north' };
 const FRACTIONS = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 
 const ICON = {
   bed: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a1 1 0 0 1 2 0v7h6V9a1 1 0 0 1 1-1h6a4 4 0 0 1 4 4v7a1 1 0 0 1-2 0v-2H5v2a1 1 0 0 1-2 0V6Zm4.5 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3L12 3Z"/></svg>',
   warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21L12 2.5Z" fill="currentColor" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="#fff"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 2a1 1 0 0 1 1 1v1h12l-2.5 4.5L18 13H6v8a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1Z"/></svg>',
   car: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M17 5 26 27 17 22 8 27Z" fill="currentColor"/></svg>',
 };
 
@@ -29,7 +30,6 @@ const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 const parseDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmtDate = (iso, opts = { weekday: 'short', month: 'short', day: 'numeric' }) => parseDate(iso).toLocaleDateString('en-US', opts).replace(',', '');
 const fmtNum = (n) => Math.round(n).toLocaleString('en-US');
-const fmtMoney = (n) => '$' + fmtNum(n);
 function fmtHours(h) {
   const whole = Math.floor(h);
   const frac = FRACTIONS[Math.round((h - whole) * 4) / 4] ?? '';
@@ -105,16 +105,24 @@ const routeById = new Map(routes.features.map((f) => [f.properties.id, f]));
 const hotelNights = trip.hotels.flatMap((h) => h.nights.map((n, i) => ({ ...n, hotel: h, nightNo: i + 1 })));
 const nightByDate = new Map(hotelNights.map((n) => [n.date, n]));
 const altById = new Map((trip.alternatives ?? []).map((a) => [a.id, a]));
+
+// Miles and hours come from trip.json when given, else from the routed line
+// (rounded to 5 miles) at the trip's average speed. Stay-put days have no line.
+for (const d of days) {
+  const routed = routeById.get(d.id)?.properties.routedMiles;
+  d.miles ??= routed ? Math.round(routed / 5) * 5 : 0;
+  d.hours ??= d.miles / (trip.avgMph ?? 60);
+}
+const drives = (d) => d.miles > 0;
 const tripMiles = days.reduce((s, d) => s + d.miles, 0);
-const hotelTotal = hotelNights.reduce((s, n) => s + n.price, 0);
-const maxNight = Math.max(...hotelNights.map((n) => n.price));
+const tripHours = days.reduce((s, d) => s + d.hours, 0);
 const maxMiles = Math.max(...days.map((d) => d.miles));
 
 for (const f of routes.features) {
   f.properties.leg = f.properties.kind === 'day' ? dayById.get(f.properties.id).leg : 'alt';
 }
 // Cumulative distance along each day's line, for the playback car.
-const playLegs = days.map((d) => {
+const playLegs = days.filter((d) => routeById.has(d.id)).map((d) => {
   const coords = routeById.get(d.id).geometry.coordinates;
   const cum = [0];
   for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + haversineMiles(coords[i - 1], coords[i]));
@@ -126,12 +134,11 @@ const state = {
   view: 'overview',
   alts: new Set(saved.alts ?? []),
   ticks: new Set(saved.ticks ?? []),
-  travelers: saved.travelers ?? trip.travelers,
 };
-const persist = () => store.write({ alts: [...state.alts], ticks: [...state.ticks], travelers: state.travelers });
+const persist = () => store.write({ alts: [...state.alts], ticks: [...state.ticks] });
 
 const legVar = (leg) => `var(${LEG_VAR[leg]})`;
-const sleepLabel = (d) => nightByDate.get(d.date)?.hotel.city ?? 'Home';
+const sleepLabel = (d) => nightByDate.get(d.date)?.hotel.city ?? d.sleep ?? 'Home';
 
 // ---------- panel: header ----------
 
@@ -151,21 +158,20 @@ function renderHeader() {
     : today <= end ? `On the road: day ${Math.round((today - start) / 864e5) + 1} of ${days.length}`
     : 'Trip complete';
 
-  const t = trip.totals;
   const stats = [
-    [fmtNum(t.miles), 'miles, about'],
-    [t.hours + ' h', 'of driving'],
-    [t.nights, 'hotel nights'],
-    [fmtMoney(t.perPerson), 'each, about'],
+    [fmtNum(Math.round(tripMiles / 50) * 50), 'miles, about'],
+    [Math.round(tripHours) + ' h', 'of driving'],
+    [hotelNights.length, 'hotel nights'],
+    [trip.travelers, 'travelers'],
   ];
   $('#stats').innerHTML = stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('');
 
   $('#strip').innerHTML =
     days.map((d) => {
       const dt = parseDate(d.date);
-      return `<button type="button" data-day="${esc(d.id)}" style="--c:${legVar(d.leg)}" aria-label="${esc(fmtDate(d.date))}: ${esc(d.drive)}, ${d.miles} miles">
-        <span class="mi">${d.miles}</span>
-        <span class="bar" style="height:${Math.round(12 + (d.miles / maxMiles) * 44)}px"></span>
+      return `<button type="button" data-day="${esc(d.id)}" style="--c:${legVar(d.leg)}" aria-label="${esc(fmtDate(d.date))}: ${esc(d.drive)}${drives(d) ? `, ${d.miles} miles` : ''}">
+        <span class="mi">${drives(d) ? d.miles : 'stay'}</span>
+        <span class="bar" style="height:${Math.round(6 + (d.miles / maxMiles) * 50)}px"></span>
         <span>${esc(dt.toLocaleDateString('en-US', { weekday: 'short' }))}<br><b>${dt.getDate()}</b></span>
       </button>`;
     }).join('');
@@ -176,13 +182,13 @@ function renderHeader() {
 function renderOverview() {
   const legs = [...new Set(days.map((d) => d.leg))];
   const loop = `
-    <h3>The loop</h3>
+    <h3>The route</h3>
     <p class="section-note">${legs.map((l) => `<span class="dot" style="--c:${legVar(l)}"></span>${esc(LEG_NAME[l])}`).join(' &nbsp; ')}</p>
     <ul class="days">${days.map((d) => `
       <li><button type="button" data-day="${esc(d.id)}" style="--c:${legVar(d.leg)}">
         <span class="dt">${esc(fmtDate(d.date, { weekday: 'short' }))}<br>${esc(fmtDate(d.date, { month: 'short', day: 'numeric' }))}</span>
         <span class="drv"><span class="dot"></span>${esc(d.drive)}</span>
-        <span class="num">${d.miles} mi <i class="sep">·</i> ${fmtHours(d.hours)}</span>
+        <span class="num">${drives(d) ? `${d.miles} mi <i class="sep">·</i> ${fmtHours(d.hours)}` : 'No long drive'}</span>
         <span class="sl">Sleep in ${esc(sleepLabel(d))}</span>
       </button></li>`).join('')}
     </ul>
@@ -193,28 +199,11 @@ function renderOverview() {
     <ul class="hotels">${hotelNights.map((n) => `
       <li>
         <div class="row1">
-          <span class="nm"><button type="button" data-place="${esc(n.hotel.place)}">${esc(places[n.hotel.place].name)}</button>${n.hotel.bookFirst && n.nightNo === 1 ? '<span class="badge">Book first</span>' : ''}</span>
-          <span class="pr">${fmtMoney(n.price)}</span>
+          <span class="nm"><button type="button" data-place="${esc(n.hotel.place)}">${esc(places[n.hotel.place].name)}</button>${n.hotel.unbooked ? '<span class="badge">To book</span>' : ''}</span>
         </div>
-        <div class="pbar"><span style="width:${(n.price / maxNight) * 100}%"></span></div>
-        <span class="meta">${esc(fmtDate(n.date))} <i class="sep">·</i> ${esc(n.hotel.city)} <i class="sep">·</i> Parking: ${esc(n.hotel.parking)}</span>
-        <span class="meta">Backup: ${esc(n.hotel.backup)}</span>
+        <span class="meta">${esc(fmtDate(n.date))} <i class="sep">·</i> ${esc(n.hotel.city)}</span>
       </li>`).join('')}
-    </ul>
-    <p class="section-note">${esc(trip.caveats[1])}</p>`;
-
-  const t = trip.totals;
-  const costs = `
-    <h3>What it costs</h3>
-    <dl class="costs">
-      <div><dt>Hotels, ${hotelNights.length} nights</dt><dd>${fmtMoney(hotelTotal)}</dd></div>
-      <div><dt>Gas, ${t.mpg} mpg at $${t.gasPrice}</dt><dd>${fmtMoney(t.gas)}</dd></div>
-      <div><dt>Each, sharing a room</dt><dd id="each">${fmtMoney((hotelTotal + t.gas) / state.travelers)}</dd></div>
-    </dl>
-    <div class="split"><span>Split between</span>
-      <span class="seg" role="group" aria-label="Number of travelers">${[2, 3, 4].map((n) => `<button type="button" data-travelers="${n}" aria-pressed="${n === state.travelers}">${n}</button>`).join('')}</span>
-    </div>
-    <p class="section-note">Before taxes, about $${t.parking} of parking, and food. Gas uses the ${esc(t.gasPriceNote)}.</p>`;
+    </ul>`;
 
   const decide = `
     <h3>Still to decide</h3>
@@ -230,12 +219,13 @@ function renderOverview() {
 
   const advice = `<div class="advice">${trip.advice.map((a) => `<p><b>${esc(a.title)}</b> ${esc(a.text)}</p>`).join('')}</div>`;
 
-  $('#body').innerHTML = loop + hotels + costs + decide + `<h3>Good to know</h3>` + advice;
+  $('#body').innerHTML = loop + hotels + (trip.decisions?.length ? decide : '') + (trip.advice?.length ? `<h3>Good to know</h3>` + advice : '');
 }
 
 // ---------- panel: one day ----------
 
-const isLodging = (id) => ['hotel', 'home'].includes(places[id]?.kind);
+const isLodging = (id) => ['hotel', 'home', 'end'].includes(places[id]?.kind);
+const lodgingIcon = (id) => ({ home: ICON.home, end: ICON.flag })[places[id].kind] ?? ICON.bed;
 
 function stopPins(day) {
   let n = 0;
@@ -258,21 +248,20 @@ function renderDay(day) {
   const hotelCard = night
     ? `<div class="card"><p class="kicker">Tonight${night.nightNo > 1 ? `, night ${night.nightNo} here` : ''}</p>
         <h3><button type="button" class="stop" data-place="${esc(night.hotel.place)}">${esc(places[night.hotel.place].name)}</button></h3>
-        <p class="meta">${esc(night.hotel.city)} <i class="sep">·</i> <b>${fmtMoney(night.price)}</b> <i class="sep">·</i> Parking: ${esc(night.hotel.parking)}</p>
-        <p class="meta">Backup: ${esc(night.hotel.backup)}</p></div>`
-    : `<div class="card"><p class="kicker">Tonight</p><h3>Home</h3></div>`;
+        <p class="meta">${esc(night.hotel.city)}</p></div>`
+    : `<div class="card"><p class="kicker">Tonight</p><h3>${esc(sleepLabel(day))}</h3></div>`;
 
   $('#body').innerHTML = `
     <button type="button" class="back" data-day="overview">← Whole trip</button>
     <div class="day-head" style="--c:${legVar(day.leg)}">
       <p class="kicker">Day ${i + 1} of ${days.length} <i class="sep">·</i> ${esc(fmtDate(day.date, { weekday: 'long', month: 'long', day: 'numeric' }))}</p>
       <h2>${esc(day.title)}</h2>
-      <p class="day-drive">${esc(day.drive)}</p><div class="day-facts"><span><b>${day.miles}</b> mi</span><span><b>${fmtHours(day.hours)}</b> driving</span></div>
+      <p class="day-drive">${esc(day.drive)}</p>${drives(day) ? `<div class="day-facts"><span><b>${day.miles}</b> mi</span><span><b>${fmtHours(day.hours)}</b> driving</span></div>` : ''}
     </div>
     <ol class="timeline" style="--c:${legVar(day.leg)}">${stopPins(day).map((s) => {
       const pin = s.tip ? `<span class="pin tip">!</span>`
         : s.n ? `<span class="pin">${s.n}</span>`
-        : s.place ? `<span class="pin lodging">${places[s.place].kind === 'home' ? ICON.home : ICON.bed}</span>`
+        : s.place ? `<span class="pin lodging">${lodgingIcon(s.place)}</span>`
         : `<span class="pin plain"></span>`;
       const body = `<span class="t">${esc(s.time)}</span><p>${esc(s.text)}</p>`;
       const target = s.warning ? `data-warning="${esc(s.warning)}"` : s.place ? `data-place="${esc(s.place)}"` : '';
@@ -281,10 +270,10 @@ function renderDay(day) {
     </ol>
     ${warnings.map((w) => `<div class="card warn"><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p></div>`).join('')}
     ${hotelCard}
-    <div class="actions">
+    ${routeById.has(day.id) ? `<div class="actions">
       <a class="btn primary" href="${esc(directionsUrl(day))}" target="_blank" rel="noopener">Open this leg in Google Maps</a>
       <button type="button" class="btn" data-play-day="${esc(day.id)}">Drive this day</button>
-    </div>
+    </div>` : ''}
     <div class="pager">
       ${prev ? `<button type="button" class="btn" data-day="${esc(prev.id)}">← ${esc(fmtDate(prev.date))}</button>` : '<span></span>'}
       ${next ? `<button type="button" class="btn" data-day="${esc(next.id)}">${esc(fmtDate(next.date))} →</button>` : ''}
@@ -326,7 +315,7 @@ function arrowImage(color, halo) {
 }
 
 const isSelected = () => ['==', ['get', 'id'], state.view];
-const legColor = () => ['match', ['get', 'leg'], 'south', colors.south, 'keys', colors.keys, 'north', colors.north, colors.alt];
+const legColor = () => ['match', ['get', 'leg'], 'south', colors.south, 'stay', colors.stay, 'north', colors.north, colors.alt];
 
 function addLayers() {
   colors = Object.fromEntries(Object.entries(LEG_VAR).map(([k, v]) => [k, cssColor(v)]));
@@ -428,20 +417,19 @@ const div = (cls, html = '') => {
 const placeMarkers = new Map(); // place id -> marker (hotels, home, warnings: always shown)
 
 function hotelPopup(h) {
-  const nights = h.nights.map((n) => esc(`${fmtDate(n.date)}: ${fmtMoney(n.price)}`)).join('<br>');
-  return `<h4>${esc(places[h.place].name)}</h4><p class="meta">${esc(h.city)}</p><p>${nights}</p>
-    <p class="meta">Parking: ${esc(h.parking)}<br>Backup: ${esc(h.backup)}</p>
-    <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(places[h.place].name + ', ' + h.city)}" target="_blank" rel="noopener">Open in Google Maps</a></p>`;
+  const nights = h.nights.map((n) => esc(fmtDate(n.date))).join('<br>');
+  const link = h.unbooked ? '' : `<p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(places[h.place].name + ', ' + h.city)}" target="_blank" rel="noopener">Open in Google Maps</a></p>`;
+  return `<h4>${esc(places[h.place].name)}</h4><p class="meta">${esc(h.city)}</p><p>${nights}</p>${link}`;
 }
 
 function addFixedMarkers() {
   for (const h of trip.hotels) {
-    const el = div('mk-hotel' + (h.bookFirst ? ' first' : ''), ICON.bed);
+    const el = div('mk-hotel' + (h.unbooked ? ' tbd' : ''), ICON.bed);
     el.setAttribute('aria-label', `Hotel: ${places[h.place].name}`);
     placeMarkers.set(h.place, makeMarker(el, places[h.place].coord, hotelPopup(h)));
   }
-  for (const [id, p] of Object.entries(places).filter(([, p]) => p.kind === 'home')) {
-    placeMarkers.set(id, makeMarker(div('mk-home', ICON.home), p.coord, `<h4>${esc(p.name)}</h4>${p.note ? `<p class="meta">${esc(p.note)}</p>` : ''}`, p.name));
+  for (const [id, p] of Object.entries(places).filter(([, p]) => p.kind === 'home' || p.kind === 'end')) {
+    placeMarkers.set(id, makeMarker(div('mk-home', lodgingIcon(id)), p.coord, `<h4>${esc(p.name)}</h4>${p.note ? `<p class="meta">${esc(p.note)}</p>` : ''}`, p.name));
   }
   for (const w of trip.warnings) {
     const d = dayById.get(w.day);
@@ -491,9 +479,9 @@ function scrollToMapOnPhone() { if (isPhone()) window.scrollTo({ top: 0, behavio
 function fitView() {
   const day = dayById.get(state.view);
   const coords = day
-    ? [...routeById.get(day.id).geometry.coordinates, ...day.stops.flatMap((s) => [s.place, ...(s.also ?? [])]).filter(Boolean).map((id) => places[id].coord)]
+    ? [...(routeById.get(day.id)?.geometry.coordinates ?? []), ...day.stops.flatMap((s) => [s.place, ...(s.also ?? [])]).filter(Boolean).map((id) => places[id].coord)]
     : routes.features.filter((f) => f.properties.kind === 'day' || state.alts.has(f.properties.id)).flatMap((f) => f.geometry.coordinates);
-  map.fitBounds(boundsOf(coords), { padding: isPhone() ? { top: 76, bottom: 40, left: 30, right: 56 } : { top: 90, bottom: 60, left: 70, right: 80 }, pitch: 0, bearing: 0, maxZoom: 12, duration: reduceMotion.matches ? 0 : 1600 });
+  map.fitBounds(boundsOf(coords), { maxZoom: day && !routeById.has(day.id) ? 11 : 12, padding: isPhone() ? { top: 76, bottom: 40, left: 30, right: 56 } : { top: 90, bottom: 60, left: 70, right: 80 }, pitch: 0, bearing: 0, duration: reduceMotion.matches ? 0 : 1600 });
 }
 
 function go(view, { fromHash = false, fit = true } = {}) {
@@ -547,18 +535,16 @@ function pointAt(leg, miles) {
   return { pos: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], idx: i, heading: bearing(a, b) };
 }
 
-function hudUpdate(legIdx, frac) {
-  const d = days[legIdx];
-  const before = days.slice(0, legIdx);
+function hudUpdate(d, frac) {
+  const i = days.indexOf(d);
+  const before = days.slice(0, i);
   const miles = before.reduce((s, x) => s + x.miles, 0) + d.miles * frac;
   const hours = before.reduce((s, x) => s + x.hours, 0) + d.hours * frac;
-  const nights = hotelNights.filter((n) => n.date < d.date || (frac >= 1 && n.date === d.date));
-  const spent = nights.reduce((s, n) => s + n.price, 0) + trip.totals.gas * (miles / tripMiles);
-  const hud = $('#hud');
-  hud.style.setProperty('--c', legVar(d.leg));
-  $('#hud-date').textContent = `Day ${legIdx + 1}, ${fmtDate(d.date)}`;
+  const nights = hotelNights.filter((n) => n.date < d.date || (frac >= 1 && n.date === d.date)).length;
+  $('#hud').style.setProperty('--c', legVar(d.leg));
+  $('#hud-date').textContent = `Day ${i + 1}, ${fmtDate(d.date)}`;
   $('#hud-title').textContent = d.drive;
-  $('#hud-stats').innerHTML = [[fmtNum(miles), 'miles'], [hours.toFixed(1), 'hours'], [fmtMoney(spent), 'spent']]
+  $('#hud-stats').innerHTML = [[fmtNum(miles), 'miles'], [hours.toFixed(1), 'hours'], [nights, 'nights']]
     .map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
 }
 
@@ -570,20 +556,20 @@ function startPlay(onlyDay = null) {
   stopPlay();
   map.stop();
   go('overview', { fit: false });
-  Object.assign(play, { active: true, paused: false, only: onlyDay, leg: onlyDay ? days.findIndex((d) => d.id === onlyDay) : 0, done: 0, rest: 0, last: 0, trail: [] });
+  Object.assign(play, { active: true, paused: false, only: onlyDay, leg: onlyDay ? playLegs.findIndex((l) => l.day.id === onlyDay) : 0, done: 0, rest: 0, last: 0, trail: [] });
   if (onlyDay) {
     state.view = onlyDay;
     render();
     showDayMarkers(dayById.get(onlyDay));
   }
   const el = div('mk-car', ICON.car);
-  el.style.color = colors[days[play.leg].leg];
+  el.style.color = colors[playLegs[play.leg].day.leg];
   play.car = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(playLegs[play.leg].coords[0]).addTo(map);
   $('#hud').hidden = false;
   $('#hud-pause').textContent = 'Pause';
   $('#play').textContent = 'Restart';
   styleRoutes();
-  hudUpdate(play.leg, 0);
+  hudUpdate(playLegs[play.leg].day, 0);
   scrollToMapOnPhone();
   const first = playLegs[play.leg];
   map.flyTo({ center: first.coords[0], zoom: onlyDay ? 8 : 6.3, pitch: 50, bearing: 0, duration: reduceMotion.matches ? 0 : 1500, essential: false });
@@ -608,13 +594,19 @@ function tick(now) {
   if (!reduceMotion.matches) map.jumpTo({ center: pos });
   const traveled = [...leg.coords.slice(0, idx), pos];
   setTrail([...play.trail, { type: 'Feature', properties: { leg: leg.day.leg }, geometry: { type: 'LineString', coordinates: traveled } }]);
-  hudUpdate(play.leg, play.done);
+  hudUpdate(leg.day, play.done);
 
   if (play.done >= 1) {
     play.trail.push({ type: 'Feature', properties: { leg: leg.day.leg }, geometry: { type: 'LineString', coordinates: leg.coords } });
     const night = nightByDate.get(leg.day.date);
-    toast(night ? `Night ${hotelNights.indexOf(night) + 1}: ${places[night.hotel.place].name}, ${fmtMoney(night.price)}` : 'Home again', PAUSE_AT_NIGHT_MS + 400);
-    play.rest = reduceMotion.matches ? 2200 : PAUSE_AT_NIGHT_MS;
+    // Stay-put days between this leg and the next get a mention instead of a drive.
+    const i = days.indexOf(leg.day);
+    const next = playLegs[play.leg + 1]?.day;
+    const stays = play.only || !next ? [] : days.slice(i + 1, days.indexOf(next));
+    const text = [night ? `Night ${hotelNights.indexOf(night) + 1}: ${places[night.hotel.place].name}` : `Arrived: ${sleepLabel(leg.day)}`,
+      ...stays.map((d) => `${fmtDate(d.date)}: ${d.title}`)].join('. ');
+    play.rest = (reduceMotion.matches ? 2200 : PAUSE_AT_NIGHT_MS) + stays.length * 1600;
+    toast(text, play.rest + 400);
   }
 }
 
@@ -622,7 +614,7 @@ function nextLeg() {
   if (play.only || play.leg >= playLegs.length - 1) { finishPlay(); return; }
   play.leg += 1;
   play.done = 0;
-  play.car.getElement().style.color = colors[days[play.leg].leg];
+  play.car.getElement().style.color = colors[playLegs[play.leg].day.leg];
 }
 
 function finishPlay() {
@@ -657,12 +649,6 @@ document.addEventListener('click', (e) => {
     scrollToMapOnPhone();
   }
   else if (d.alt) toggleAlt(d.alt);
-  else if (d.travelers) {
-    state.travelers = Number(d.travelers);
-    persist();
-    document.querySelectorAll('[data-travelers]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
-    $('#each').textContent = fmtMoney((hotelTotal + trip.totals.gas) / state.travelers);
-  }
   else if (d.playDay) startPlay(d.playDay);
 });
 

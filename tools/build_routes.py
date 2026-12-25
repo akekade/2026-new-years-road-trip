@@ -107,7 +107,8 @@ def feature(kind, item, places):
 def build():
     trip = json.loads(TRIP.read_text())
     places = trip["places"]
-    features = [feature("day", d, places) for d in trip["days"]]
+    # A day with fewer than two route points is a stay-put day: nothing to draw.
+    features = [feature("day", d, places) for d in trip["days"] if len(d.get("route", [])) >= 2]
     features += [feature("alt", a, places) for a in trip.get("alternatives", [])]
     OUT.write_text(json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")))
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.0f} KB)")

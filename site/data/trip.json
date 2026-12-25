@@ -1,223 +1,136 @@
 {
-  "title": "Key West road trip",
-  "summary": "Nine days, December 26 to January 3: down the East Coast to Key West, back up Florida's Gulf side through Atlanta and Asheville.",
-  "travelers": 2,
-  "totals": {
-    "miles": 3300,
-    "hours": 55,
-    "nights": 8,
-    "hotels": 1030,
-    "parking": 20,
-    "gas": 375,
-    "perPerson": 700,
-    "mpg": 30,
-    "gasPrice": 3.37,
-    "gasPriceNote": "AAA national average on December 17"
-  },
+  "title": "New Year's road trip",
+  "summary": "Nine days, December 26 to January 3: from Long Island down to Asheville and the Southeast coast, New Year's in St. Petersburg, then north through Atlanta and Indianapolis to Michigan.",
+  "travelers": 4,
+  "avgMph": 60,
   "caveats": [
-    "Miles and hours are approximate and leave out stops and holiday traffic. Check each leg in Maps before you set off.",
-    "Hotel prices were checked on December 21, 2026 and will move. Most are the lowest rate trivago listed, for two guests, before taxes."
+    "Miles come from a routing engine and hours assume about 60 mph, without stops or holiday traffic. Check each leg in Maps before you set off."
   ],
 
   "places": {
-    "longisland":   { "name": "Long Island", "coord": [-73.52932, 40.76953], "kind": "home", "note": "Approximate start point" },
-    "home":         { "name": "Home, NJ", "coord": [-74.75970, 40.21710], "kind": "home", "note": "Approximate end point" },
+    "levittown":    { "name": "Levittown, NY", "coord": [-73.51256, 40.72178], "kind": "home" },
+    "michigan":     { "name": "Michigan", "coord": [-84.55463, 42.73383], "kind": "end", "note": "Exact end point not set yet" },
 
-    "lexington":    { "name": "Lexington Market", "coord": [-76.62070, 39.29168], "kind": "food" },
-    "fellspoint":   { "name": "Fells Point", "coord": [-76.59296, 39.28199], "kind": "food" },
-    "innerharbor":  { "name": "Inner Harbor", "coord": [-76.61204, 39.28596], "kind": "sight" },
-    "naturalhist":  { "name": "Natural History Museum", "coord": [-77.02597, 38.89124], "kind": "sight" },
-    "amhistory":    { "name": "American History Museum", "coord": [-77.03002, 38.89124], "kind": "sight" },
-    "lincoln":      { "name": "Lincoln Memorial", "coord": [-77.05021, 38.88926], "kind": "sight" },
-    "oldtownalex":  { "name": "Old Town Alexandria", "coord": [-77.04350, 38.80490], "kind": "food" },
+    "savannah":     { "name": "Savannah", "coord": [-81.09213, 32.07901], "kind": "sight" },
+    "staugustine":  { "name": "St. Augustine", "coord": [-81.31454, 29.89470], "kind": "sight" },
 
-    "rockymount":   { "name": "Rocky Mount, NC", "coord": [-77.79569, 35.94238], "kind": "food" },
-    "kingstchs":    { "name": "King Street", "coord": [-79.93923, 32.79014], "kind": "food" },
-    "rainbowrow":   { "name": "Rainbow Row", "coord": [-79.92714, 32.77624], "kind": "sight" },
-    "battery":      { "name": "The Battery", "coord": [-79.93035, 32.76981], "kind": "sight" },
-    "waterfront":   { "name": "Waterfront Park", "coord": [-79.92522, 32.77740], "kind": "sight" },
-    "citymarket":   { "name": "City Market", "coord": [-79.92931, 32.78092], "kind": "food" },
-
-    "riverstreet":  { "name": "River Street", "coord": [-81.08840, 32.08091], "kind": "food" },
-    "forsyth":      { "name": "Forsyth Park", "coord": [-81.09656, 32.06666], "kind": "sight" },
-    "castillo":     { "name": "Castillo de San Marcos", "coord": [-81.31174, 29.89790], "kind": "sight" },
-    "stgeorge":     { "name": "St. George Street", "coord": [-81.31302, 29.89526], "kind": "food" },
-
-    "sevenmile":    { "name": "Seven Mile Bridge", "coord": [-81.18412, 24.69480], "kind": "sight" },
-    "southernmost": { "name": "Southernmost Point", "coord": [-81.79748, 24.54653], "kind": "sight" },
-    "duval":        { "name": "Duval Street", "coord": [-81.80143, 24.55401], "kind": "food" },
-    "hemingway":    { "name": "Hemingway House", "coord": [-81.80061, 24.55120], "kind": "sight" },
-    "fortzach":     { "name": "Fort Zachary Taylor", "coord": [-81.81041, 24.54775], "kind": "sight" },
-    "mallory":      { "name": "Mallory Square", "coord": [-81.80675, 24.55919], "kind": "sight" },
-
-    "southbeach":   { "name": "South Beach & Ocean Drive", "coord": [-80.13314, 25.76915], "kind": "sight" },
-    "wynwood":      { "name": "Wynwood Walls", "coord": [-80.19966, 25.80114], "kind": "sight" },
-    "littlehavana": { "name": "Little Havana", "coord": [-80.25277, 25.76499], "kind": "food" },
-    "fortmyers":    { "name": "Fort Myers", "coord": [-81.87231, 26.64063], "kind": "food" },
-    "ybor":         { "name": "Ybor City, 7th Avenue", "coord": [-82.44116, 27.96005], "kind": "food" },
-    "riverwalk":    { "name": "Tampa Riverwalk", "coord": [-82.46407, 27.96022], "kind": "sight" },
-
-    "poncecity":    { "name": "Ponce City Market & BeltLine", "coord": [-84.36520, 33.77244], "kind": "sight" },
-    "packsquare":   { "name": "Downtown Asheville", "coord": [-82.54976, 35.59556], "kind": "food" },
-    "biltmore":     { "name": "Biltmore", "coord": [-82.55817, 35.54574], "kind": "sight" },
-
-    "jacksonville": { "name": "Jacksonville, FL", "coord": [-81.65792, 30.32622], "kind": "via" },
-    "charlotte":    { "name": "Charlotte, NC", "coord": [-80.84308, 35.22721], "kind": "via" },
-    "petersburg":   { "name": "Petersburg, VA", "coord": [-77.40193, 37.22793], "kind": "via" },
-
-    "h-alexandria": { "name": "Hampton Inn & Suites Old Town Area South", "coord": [-77.05758, 38.79137], "kind": "hotel" },
-    "h-charleston": { "name": "Hampton Inn & Suites West Ashley", "coord": [-80.03439, 32.79174], "kind": "hotel" },
-    "h-savannah":   { "name": "Hampton Inn & Suites Midtown", "coord": [-81.11197, 32.02310], "kind": "hotel" },
-    "h-floridacity":{ "name": "Tru by Hilton Florida City", "coord": [-80.47684, 25.45039], "kind": "hotel" },
-    "h-tampa":      { "name": "Hampton Inn & Suites Busch Gardens Area", "coord": [-82.42327, 28.03233], "kind": "hotel" },
-    "h-buford":     { "name": "Hampton Inn Atlanta-Mall of Georgia", "coord": [-83.98975, 34.06563], "kind": "hotel" },
-    "h-roanoke":    { "name": "Tru by Hilton Hollins", "coord": [-79.95929, 37.35851], "kind": "hotel" }
+    "h-asheville":  { "name": "Fairfield Inn & Suites Asheville Airport/Fletcher", "coord": [-82.53156, 35.43814], "kind": "hotel" },
+    "h-charleston": { "name": "Courtyard Charleston Mt. Pleasant", "coord": [-79.84391, 32.82080], "kind": "hotel" },
+    "h-savannah":   { "name": "Courtyard Savannah Midtown", "coord": [-81.11387, 32.01657], "kind": "hotel" },
+    "h-jax":        { "name": "Courtyard Jacksonville Flagler Center", "coord": [-81.53499, 30.14039], "kind": "hotel" },
+    "h-stpete":     { "name": "Holiday Inn St. Petersburg West", "coord": [-82.67953, 27.78368], "kind": "hotel" },
+    "h-marietta":   { "name": "Courtyard Atlanta Marietta/I-75 North", "coord": [-84.47998, 33.92389], "kind": "hotel" },
+    "h-indy":       { "name": "Indianapolis hotel, not booked yet", "coord": [-86.15835, 39.76833], "kind": "hotel" }
   },
 
   "hotels": [
-    { "place": "h-alexandria", "city": "Alexandria, VA", "nights": [{ "date": "2026-12-26", "price": 96 }], "parking": "$10-11", "backup": "Hampton Inn NoMa in DC, $88 plus $45 parking" },
-    { "place": "h-charleston", "city": "Charleston, SC", "nights": [{ "date": "2026-12-27", "price": 111 }], "parking": "Listed as free", "backup": "Comfort Suites West Ashley" },
-    { "place": "h-savannah", "city": "Savannah, GA", "nights": [{ "date": "2026-12-28", "price": 112 }], "parking": "$7", "backup": "Holiday Inn Express Historic District, $205 plus valet" },
-    { "place": "h-floridacity", "city": "Florida City, FL", "nights": [{ "date": "2026-12-29", "price": 148 }, { "date": "2026-12-30", "price": 174 }], "parking": "Free", "backup": "Quality Inn Florida City, $183 / $145", "bookFirst": true },
-    { "place": "h-tampa", "city": "Tampa, FL", "nights": [{ "date": "2026-12-31", "price": 179 }], "parking": "Free", "backup": "Holiday Inn Express Busch Gardens, $164", "bookFirst": true },
-    { "place": "h-buford", "city": "Buford, GA", "nights": [{ "date": "2027-01-01", "price": 116 }], "parking": "Check when booking", "backup": "Home2 Suites Buford, $147" },
-    { "place": "h-roanoke", "city": "Roanoke, VA", "nights": [{ "date": "2027-01-02", "price": 92 }], "parking": "Free", "backup": "Hampton Inn Hollins I-81, around $108" }
+    { "place": "h-asheville", "city": "Asheville, NC", "nights": [{ "date": "2026-12-26" }] },
+    { "place": "h-charleston", "city": "Charleston, SC", "nights": [{ "date": "2026-12-27" }] },
+    { "place": "h-savannah", "city": "Savannah, GA", "nights": [{ "date": "2026-12-28" }] },
+    { "place": "h-jax", "city": "Jacksonville, FL", "nights": [{ "date": "2026-12-29" }] },
+    { "place": "h-stpete", "city": "St. Petersburg, FL", "nights": [{ "date": "2026-12-30" }, { "date": "2026-12-31" }] },
+    { "place": "h-marietta", "city": "Atlanta, GA", "nights": [{ "date": "2027-01-01" }] },
+    { "place": "h-indy", "city": "Indianapolis, IN", "nights": [{ "date": "2027-01-02" }], "unbooked": true }
   ],
 
   "days": [
     {
-      "id": "day-1", "date": "2026-12-26", "title": "Baltimore and Washington DC",
-      "drive": "Long Island → Baltimore → Washington DC", "miles": 255, "hours": 5, "leg": "south",
-      "route": ["longisland", "innerharbor", "naturalhist", "lincoln", "oldtownalex", "h-alexandria"],
+      "id": "day-1", "date": "2026-12-26", "title": "Long Island to Asheville",
+      "drive": "Levittown → Asheville", "leg": "south",
+      "route": ["levittown", "h-asheville"],
       "stops": [
-        { "time": "7:00 am", "text": "Leave Long Island.", "place": "longisland" },
-        { "time": "11:30 am", "text": "Baltimore for about 90 minutes. Crab cakes at Lexington Market or around Fells Point, then the Inner Harbor.", "place": "lexington", "also": ["fellspoint", "innerharbor"] },
-        { "time": "2:30 pm", "text": "DC. Natural History or American History, both free with no pass. Museums close at 5:30 pm, and Air and Space needs a free timed pass.", "place": "naturalhist", "also": ["amhistory"] },
-        { "time": "Evening", "text": "Lincoln Memorial after dark, then dinner in Old Town Alexandria, a few minutes from the hotel.", "place": "lincoln", "also": ["oldtownalex"] }
+        { "time": "Start", "text": "Leave Levittown.", "place": "levittown" },
+        { "time": "Note", "text": "The longest drive of the trip. Share the driving.", "tip": true },
+        { "time": "Night", "text": "Sleep near the Asheville airport in Fletcher.", "place": "h-asheville" }
       ]
     },
     {
-      "id": "day-2", "date": "2026-12-27", "title": "Drive to Charleston",
-      "drive": "DC → Charleston", "miles": 530, "hours": 8, "leg": "south",
-      "route": ["h-alexandria", "rockymount", "h-charleston"],
+      "id": "day-2", "date": "2026-12-27", "title": "Asheville, then Charleston",
+      "drive": "Asheville → Charleston", "leg": "south",
+      "route": ["h-asheville", "h-charleston"],
       "stops": [
-        { "time": "7:00 am", "text": "Leave Alexandria, already on the south side of DC. This is the longest single drive south.", "place": "h-alexandria" },
-        { "time": "Noon", "text": "Lunch around Rocky Mount or Fayetteville, NC.", "place": "rockymount" },
-        { "time": "5:00 pm", "text": "Check in, then dinner on or near King Street.", "place": "kingstchs" }
+        { "time": "Morning", "text": "Hike near Asheville." },
+        { "time": "Midday", "text": "Other plans around Asheville." },
+        { "time": "Later", "text": "Drive to Charleston and sleep in Mt. Pleasant.", "place": "h-charleston" }
       ]
     },
     {
-      "id": "day-3", "date": "2026-12-28", "title": "Charleston, then Savannah",
-      "drive": "Charleston → Savannah", "miles": 110, "hours": 2, "leg": "south",
-      "route": ["h-charleston", "rainbowrow", "h-savannah"],
+      "id": "day-3", "date": "2026-12-28", "title": "Savannah",
+      "drive": "Charleston → Savannah", "leg": "south",
+      "route": ["h-charleston", "savannah", "h-savannah"],
       "stops": [
-        { "time": "9:00 am", "text": "Rainbow Row, the Battery and Waterfront Park on foot.", "place": "rainbowrow", "also": ["battery", "waterfront"] },
-        { "time": "Noon", "text": "City Market and a Lowcountry lunch.", "place": "citymarket" },
-        { "time": "3:00 pm", "text": "Drive two hours to Savannah." },
-        { "time": "Evening", "text": "Check in at Midtown, then drive 4 miles in for River Street, dinner and a ghost tour.", "place": "riverstreet" }
+        { "time": "Day", "text": "Drive to Savannah.", "place": "savannah" },
+        { "time": "Night", "text": "Sleep in Midtown Savannah.", "place": "h-savannah" }
       ]
     },
     {
-      "id": "day-4", "date": "2026-12-29", "title": "Savannah, St. Augustine, Florida City",
-      "drive": "Savannah → St. Augustine → Florida City", "miles": 515, "hours": 7.75, "leg": "south",
-      "route": ["h-savannah", "forsyth", "castillo", "h-floridacity"],
+      "id": "day-4", "date": "2026-12-29", "title": "St. Augustine",
+      "drive": "Savannah → St. Augustine → Jacksonville", "leg": "south",
+      "route": ["h-savannah", "staugustine", "h-jax"],
       "stops": [
-        { "time": "7:45 am", "text": "Forsyth Park and a few of the old squares.", "place": "forsyth" },
-        { "time": "9:30 am", "text": "Leave Savannah." },
-        { "time": "12:15 pm", "text": "St. Augustine for lunch, St. George Street and the outside of the Castillo de San Marcos.", "place": "castillo", "also": ["stgeorge"] },
-        { "time": "Parking", "text": "The downtown garage is $20 before 1:00 pm and $40 after. Free park-and-ride shuttles run from 1:00 pm that day.", "tip": true },
-        { "time": "2:45 pm", "text": "Drive to Florida City, arriving around 7:45 pm. This skips the Nights of Lights display, which starts at dusk." }
+        { "time": "Day", "text": "St. Augustine.", "place": "staugustine" },
+        { "time": "Parking", "text": "The downtown garage is $20 before 1:00 pm and $40 after. Free park-and-ride shuttles run from 1:00 pm that day.", "tip": true, "warning": "staugparking" },
+        { "time": "Night", "text": "Drive back up to Jacksonville to sleep.", "place": "h-jax" }
       ]
     },
     {
-      "id": "day-5", "date": "2026-12-30", "title": "Key West",
-      "drive": "Florida City → Key West → Florida City", "miles": 260, "hours": 6.5, "leg": "keys",
-      "route": ["h-floridacity", "sevenmile", "mallory", "sevenmile", "h-floridacity"],
+      "id": "day-5", "date": "2026-12-30", "title": "To St. Petersburg",
+      "drive": "Jacksonville → St. Petersburg", "leg": "south",
+      "route": ["h-jax", "h-stpete"],
       "stops": [
-        { "time": "7:00 am", "text": "Leave Florida City. It is one road in, and this is a peak week, but the state has no lane closures planned December 24 to January 2.", "place": "h-floridacity" },
-        { "time": "9:00 am", "text": "Quick stop at the Seven Mile Bridge.", "place": "sevenmile" },
-        { "time": "10:30 am", "text": "Park once and walk: Southernmost Point, Duval Street and the Hemingway House. Bring cash for the Hemingway House.", "place": "southernmost", "also": ["duval", "hemingway"] },
-        { "time": "Afternoon", "text": "Lunch, key lime pie and the beach at Fort Zachary Taylor, $6 a car plus 50 cents a person.", "place": "fortzach" },
-        { "time": "5:45 pm", "text": "Sunset at Mallory Square.", "place": "mallory" },
-        { "time": "7:00 pm", "text": "Drive back with whoever is freshest, arriving around 10:15 pm." }
+        { "time": "Day", "text": "Drive to St. Petersburg.", "place": "h-stpete" }
       ]
     },
     {
-      "id": "day-6", "date": "2026-12-31", "title": "Miami, then New Year's Eve in Tampa",
-      "drive": "Florida City → Miami → Tampa", "miles": 315, "hours": 5, "leg": "north",
-      "route": ["h-floridacity", "southbeach", "wynwood", "littlehavana", "fortmyers", "h-tampa"],
+      "id": "day-6", "date": "2026-12-31", "title": "New Year's Eve in St. Petersburg",
+      "drive": "No long drive", "leg": "stay",
+      "route": [],
       "stops": [
-        { "time": "9:00 am", "text": "South Beach and Ocean Drive.", "place": "southbeach" },
-        { "time": "11:30 am", "text": "Wynwood murals, then a Cuban lunch in Little Havana.", "place": "wynwood", "also": ["littlehavana"] },
-        { "time": "1:30 pm", "text": "Drive to Tampa. Fort Myers is a natural coffee stop.", "place": "fortmyers" },
-        { "time": "6:30 pm", "text": "Check in and leave the car. Take a rideshare to Ybor City, about 6 miles, for dinner and bars on 7th Avenue.", "place": "ybor" },
-        { "time": "Midnight", "text": "Free fireworks on the Tampa Riverwalk. Expect surge prices on the ride back. If one of you isn't drinking, take the car instead.", "place": "riverwalk" }
+        { "time": "All day", "text": "Stay in St. Petersburg for New Year's Eve.", "place": "h-stpete" }
       ]
     },
     {
-      "id": "day-7", "date": "2027-01-01", "title": "Atlanta, sleeping in Buford",
-      "drive": "Tampa → Atlanta → Buford", "miles": 490, "hours": 7.5, "leg": "north",
-      "route": ["h-tampa", "poncecity", "h-buford"],
+      "id": "day-7", "date": "2027-01-01", "title": "Atlanta",
+      "drive": "St. Petersburg → Atlanta", "leg": "north",
+      "route": ["h-stpete", "h-marietta"],
       "stops": [
-        { "time": "9:00 am", "text": "Leave Tampa, once the driver is rested and sober.", "place": "h-tampa" },
-        { "time": "4:30 pm", "text": "Atlanta, on the east side. Walk the BeltLine and Ponce City Market, and check holiday hours first.", "place": "poncecity" },
-        { "time": "Avoid", "text": "Downtown around Mercedes-Benz Stadium and the aquarium. The Peach Bowl kicks off at 4:00 pm.", "tip": true, "warning": "peachbowl" },
-        { "time": "8:00 pm", "text": "Drive about 45 minutes to Buford." }
+        { "time": "Day", "text": "Drive to Atlanta and sleep in Marietta, north of the city.", "place": "h-marietta" },
+        { "time": "Heads up", "text": "The Peach Bowl is downtown at 4:00 pm.", "tip": true, "warning": "peachbowl" }
       ]
     },
     {
-      "id": "day-8", "date": "2027-01-02", "title": "Asheville, then Roanoke",
-      "drive": "Buford → Asheville → Roanoke", "miles": 415, "hours": 6.75, "leg": "north",
-      "route": ["h-buford", "packsquare", "h-roanoke"],
+      "id": "day-8", "date": "2027-01-02", "title": "Indianapolis",
+      "drive": "Atlanta → Indianapolis", "leg": "north",
+      "route": ["h-marietta", "h-indy"],
       "stops": [
-        { "time": "8:00 am", "text": "Leave Buford.", "place": "h-buford" },
-        { "time": "11:00 am", "text": "Asheville for four and a half hours. Downtown, lunch and one brewery for the passengers.", "place": "packsquare" },
-        { "time": "3:30 pm", "text": "Drive to Roanoke, arriving around 7:30 pm." },
-        { "time": "Biltmore", "text": "It needs most of a day, so it doesn't fit without sleeping in Asheville.", "tip": true, "place": "biltmore" }
+        { "time": "Day", "text": "Drive to Indianapolis. No hotel booked yet.", "place": "h-indy" }
       ]
     },
     {
-      "id": "day-9", "date": "2027-01-03", "title": "Home",
-      "drive": "Roanoke → home", "miles": 430, "hours": 7, "leg": "north",
-      "route": ["h-roanoke", "home"],
+      "id": "day-9", "date": "2027-01-03", "title": "Reach Michigan",
+      "drive": "Indianapolis → Michigan", "leg": "north", "sleep": "Michigan",
+      "route": ["h-indy", "michigan"],
       "stops": [
-        { "time": "9:00 am", "text": "Leave Roanoke on I-81.", "place": "h-roanoke" },
-        { "time": "5:00 pm", "text": "Back home with one lunch stop.", "place": "home" }
+        { "time": "Day", "text": "Reach Michigan.", "place": "michigan" }
       ]
     }
   ],
 
   "warnings": [
     { "id": "peachbowl", "day": "day-7", "name": "Peach Bowl, 4:00 pm", "coord": [-84.40085, 33.75541], "radiusKm": 1.6,
-      "text": "Don't sleep in central Atlanta on January 1. The sold-out Peach Bowl, a College Football Playoff quarterfinal with No. 1 Georgia, kicks off at 4:00 pm. The Hilton Garden Inn Downtown was listed at $424 that night." },
-    { "id": "keywesthotel", "day": "day-5", "name": "Key West hotels: $496-754", "coord": [-81.77286, 24.56578],
-      "text": "Key West is a day trip because of price. The Hampton Inn there was listed at $754 for December 30, and the lowest saved one-night rate that night was $496. Florida City is about three hours up the road." },
+      "text": "The Peach Bowl, a College Football Playoff quarterfinal, kicks off at 4:00 pm at Mercedes-Benz Stadium. Expect heavy traffic downtown around the stadium." },
     { "id": "staugparking", "day": "day-4", "name": "Garage $20, then $40 after 1 pm", "coord": [-81.31582, 29.89848],
       "text": "The St. Augustine downtown garage is $20 before 1:00 pm and $40 after. Free park-and-ride shuttles run from 1:00 pm that day." }
   ],
 
-  "alternatives": [
-    { "id": "alt-asheville", "label": "Sleep in Asheville instead of Roanoke",
-      "effect": "You get an evening there, but January 3 becomes about 10 hours of driving.",
-      "route": ["packsquare", "home"], "replaces": ["day-9"], "focus": ["day-8", "day-9"] },
-    { "id": "alt-i95", "label": "Skip Atlanta and Asheville, go straight up I-95 from Tampa",
-      "effect": "Shorter days: saves about 5 hours of driving.",
-      "route": ["h-tampa", "jacksonville", "petersburg", "home"], "replaces": ["day-7", "day-8", "day-9"] },
-    { "id": "alt-snow", "label": "Snow or ice in the mountains: I-85 and I-95 home from Buford",
-      "effect": "Check the mountain forecast on January 1. If snow or ice is due, skip the Asheville and I-81 legs.",
-      "route": ["h-buford", "charlotte", "petersburg", "home"], "replaces": ["day-8", "day-9"] }
-  ],
+  "alternatives": [],
 
   "decisions": [
-    { "id": "people", "text": "Planned for two people, both driving. Update the split if a third joins." },
-    { "id": "asheville", "text": "Sleep in Asheville instead of Roanoke? You get an evening there, but January 3 becomes about 10 hours of driving.", "alternative": "alt-asheville" },
-    { "id": "shorter", "text": "Want shorter days? Skipping Atlanta and Asheville and going straight up I-95 from Tampa saves about 5 hours.", "alternative": "alt-i95" },
-    { "id": "bookfirst", "text": "Book Florida City and Tampa first, on free-cancellation rates. They cover the New Year's peak." },
-    { "id": "snow", "text": "Check the mountain forecast on January 1. If snow or ice is due, take I-85 and I-95 home from Buford.", "alternative": "alt-snow" }
+    { "id": "indy-hotel", "text": "Book a hotel in Indianapolis for January 2." },
+    { "id": "hike", "text": "Pick the hike near Asheville for December 27." }
   ],
 
   "advice": [
-    { "title": "Pack for rain.", "text": "NOAA's outlook favors above-normal rain in Florida and the coastal Carolinas through New Year's Day. Check the daily forecast before the Key West day, and swap it with Miami if that looks better." },
-    { "title": "A second driver matters.", "text": "The loop is about 3,300 miles and 55 hours of driving, roughly 6 hours a day." }
+    { "title": "Pack for rain.", "text": "NOAA's outlook favors above-normal rain in Florida and the coastal Carolinas through New Year's Day." }
   ]
 }
