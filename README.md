@@ -3,7 +3,7 @@
 An interactive map of the road trip: real driving routes, day-by-day stops,
 hotels, and what's still to decide.
 
-Live: https://akekade.github.io/key-west-road-trip/ (redeployed on every push to `main`).
+Live: https://akekade.github.io/2026-new-years-road-trip/ (redeployed on every push to `main`).
 
 ## Run it locally
 
