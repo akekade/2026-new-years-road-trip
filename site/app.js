@@ -3,10 +3,7 @@ import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-
 // Everything about the trip lives in data/trip.json (edit it, then rerun
 // tools/build_routes.py). This file only draws what that data says.
 
-const STYLE = {
-  light: 'https://tiles.openfreemap.org/styles/positron',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-};
+const BASEMAP = 'https://tiles.openfreemap.org/styles/positron';
 const STORE_KEY = 'roadtrip-v2';
 const LEG_VAR = { south: '--south', stay: '--stay', north: '--north', alt: '--alt' };
 const LEG_NAME = { south: 'Heading south', stay: 'Staying put', north: 'Heading north' };
@@ -23,7 +20,6 @@ const ICON = {
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 
 // ---------- small formatting helpers ----------
 
@@ -61,7 +57,7 @@ function boundsOf(coords) {
   coords.forEach((c) => b.extend(c));
   return b;
 }
-// Resolves a CSS custom property (which may use light-dark()) to an rgb() string the map can use.
+// Resolves a CSS custom property to an rgb() string the map can use.
 function cssColor(name) {
   const probe = document.createElement('i');
   probe.style.color = `var(${name})`;
@@ -293,9 +289,23 @@ function render() {
 
 // ---------- map ----------
 
+// Repaints the grey basemap with the --map-* colours from styles.css.
+function tintBasemap() {
+  const [land, park, water, road, border, text] = ['land', 'park', 'water', 'road', 'border', 'text'].map((n) => cssColor(`--map-${n}`));
+  for (const { id, type } of map.getStyle().layers) {
+    if (type === 'background') map.setPaintProperty(id, 'background-color', land);
+    else if (type === 'fill') map.setPaintProperty(id, 'fill-color', id === 'water' ? water : /park|wood/.test(id) ? park : land);
+    else if (type === 'line') map.setPaintProperty(id, 'line-color', /^waterway/.test(id) ? water : /^boundary/.test(id) ? border : /pier/.test(id) ? land : road);
+    else if (type === 'symbol' && !/shield/.test(id)) {
+      map.setPaintProperty(id, 'text-color', text);
+      map.setPaintProperty(id, 'text-halo-color', /^water/.test(id) ? water : land);
+    }
+  }
+}
+
 const map = new maplibregl.Map({
   container: 'map',
-  style: darkScheme.matches ? STYLE.dark : STYLE.light,
+  style: BASEMAP,
   bounds: boundsOf(routes.features.filter((f) => f.properties.kind === 'day').flatMap((f) => f.geometry.coordinates)),
   fitBoundsOptions: { padding: 50 },
   attributionControl: { compact: true },
@@ -384,12 +394,11 @@ function styleRoutes() {
   map.setFilter('alt-line', ['in', ['get', 'id'], ['literal', [...state.alts]]]);
 }
 
-map.on('style.load', addLayers);
+map.on('style.load', () => { tintBasemap(); addLayers(); });
 // Stop names only once zoomed in far enough for them not to pile up.
 const syncLabels = () => map.getContainer().classList.toggle('far', map.getZoom() < 11);
 map.on('zoom', syncLabels);
 syncLabels();
-darkScheme.addEventListener('change', (e) => map.setStyle(e.matches ? STYLE.dark : STYLE.light));
 
 map.on('click', 'route-line', (e) => {
   const id = e.features[0]?.properties.id;
